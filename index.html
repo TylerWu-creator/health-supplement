@@ -28,6 +28,18 @@
 .page-home-button span:first-child{font-size:1.7rem;line-height:1}
 .page-home-button:hover{background:var(--green-dark);border-color:var(--green-dark)}
 .page-home-button:focus-visible{outline:4px solid #d89b2b;outline-offset:4px}
+
+.symptom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.symptom-card,.ingredient-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#fff;border:2px solid #d7e4dc;border-radius:16px;padding:20px;color:#203b32;cursor:pointer;min-height:132px;font:inherit}
+.symptom-card:focus-visible,.ingredient-card:focus-visible{outline:4px solid #d4a64f;outline-offset:3px}
+.symptom-card strong,.ingredient-card strong{font-size:1.25em}
+.symptom-card span:not(.symptom-icon),.ingredient-card small{font-size:.95em;color:#52675e}
+.symptom-icon{font-size:2rem}
+.symptom-card b,.ingredient-card b{position:absolute;right:18px;bottom:16px;font-size:1.7rem;color:#287457}
+.ingredient-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.ingredient-card{min-height:112px;justify-content:center;padding-right:42px}
+.ingredient-card>span{font-size:1.6rem}
+@media(max-width:560px){.symptom-grid,.ingredient-list{grid-template-columns:1fr}.symptom-card{min-height:112px}}
 </style></head>
 <body>
 <header><div class="top"><div class="brand"><div class="logo">🌿</div>安心健康</div><div class="row"><button class="btn secondary" onclick="showPage('help')">使用說明</button><button class="btn secondary" onclick="showPage('settings')">顯示設定</button></div></div></header>
@@ -41,7 +53,16 @@
 <button class="home-action" data-home-feature="learn" onclick="showPage('learn')"><span class="home-action-icon">📖</span><span><strong>簡易健康衛教</strong><small>用簡單文字認識保健食品與健康觀念</small></span><span class="go">›</span></button>
 </div><p class="small muted home-hint">可至「顯示設定」選擇首頁要顯示的功能，並調整文字大小。</p></section>
 <section id="discover" class="page"><h1 class="section-title">保健食品資訊</h1><p class="muted">可依照關注的健康主題瀏覽一般營養資訊。分類不代表診斷，也不代表該成分適合每個人。</p>
-<div class="toolbar"><input id="search" aria-label="搜尋保健食品" placeholder="搜尋成分或關鍵字，例如：鈣、骨骼、魚油" oninput="filterProducts()"></div><div class="toolbar" id="categoryFilters"><button class="chip active" data-cat="全部">全部</button><button class="chip" data-cat="骨骼營養">骨骼營養</button><button class="chip" data-cat="日常營養">日常營養</button><button class="chip" data-cat="消化與飲食">消化與飲食</button><button class="chip" data-cat="其他">其他</button></div>
+<div class="notice"><strong>請選擇你想了解的健康關注情境</strong><br>以下分類僅作為一般營養資訊的查找入口，不代表症狀成因，也不表示所列成分能治療或改善該問題。</div>
+<div class="symptom-grid" id="symptomGrid">
+<button class="symptom-card" onclick="showSymptom('sleep')"><span class="symptom-icon">🌙</span><strong>睡不好</strong><span>查看相關營養資訊</span><b>›</b></button>
+<button class="symptom-card" onclick="showSymptom('gut')"><span class="symptom-icon">🍽️</span><strong>腸胃不適</strong><span>查看相關營養資訊</span><b>›</b></button>
+<button class="symptom-card" onclick="showSymptom('tired')"><span class="symptom-icon">🔋</span><strong>容易疲勞</strong><span>查看相關營養資訊</span><b>›</b></button>
+<button class="symptom-card" onclick="showSymptom('sun')"><span class="symptom-icon">☀️</span><strong>缺乏日曬</strong><span>查看相關營養資訊</span><b>›</b></button>
+</div>
+<div class="panel hidden" id="symptomResults" aria-live="polite"><div class="row between"><h2 id="symptomTitle">相關營養資訊</h2><button class="btn secondary" onclick="backToSymptoms()">返回分類</button></div><p id="symptomDescription" class="muted"></p><div class="ingredient-list" id="symptomIngredients"></div><p class="small muted">點選成分名稱，可查看完整介紹、含量判讀、食物來源、注意事項及資料來源。</p></div>
+<div class="panel"><h2>如何使用這些分類？</h2><ol><li>選擇最接近自己想了解的健康關注情境。</li><li>查看分類中的營養成分，再點選成分名稱閱讀詳細資訊。</li><li>比較產品時，核對完整成分、每份含量、單位及注意事項。</li><li>若有持續或嚴重不適、正在服藥或有慢性病，請向醫師或藥師詢問。</li></ol></div>
+<div class="hidden"><input id="search" value=""/><div id="categoryFilters"></div><div class="product-grid" id="productGrid"></div></div>
 <div class="notice"><strong>先從熟悉的健康關注主題開始</strong><br>例如骨骼營養、日常飲食或消化保健。這些分類只協助查找一般資訊，不會依症狀推斷疾病，也不代表推薦特定產品。</div><div class="panel"><h2>看保健食品資訊時，建議確認 5 件事</h2><ol><li><strong>完整成分名稱：</strong>確認實際成分、來源型態及其他添加物。</li><li><strong>每份含量與單位：</strong>分清每錠、每包或每份的含量，不要只看包裝正面的大字。</li><li><strong>每日食用份數：</strong>確認每份量及標示建議，勿自行增加或把不同產品的數值混為一談。</li><li><strong>注意事項與交互作用：</strong>若正在服藥、有慢性病、懷孕或準備手術，先請醫師或藥師核對。</li><li><strong>來源與日期：</strong>優先看政府機關或專業機構資料，確認資料日期及是否仍適用。</li></ol><p class="small muted">產品資訊可能因品牌、配方、批次及法規更新而不同；下方介紹是一般衛教，不代表特定商品規格。</p></div><div class="product-grid" id="productGrid"></div><div class="notice"><strong>選擇前請先確認</strong><br>本網站不會依症狀診斷疾病或自動推薦產品。請閱讀產品完整標示，並向醫師或藥師確認成分、含量及可能的藥物交互作用。</div><div class="panel"><h2>資料來源與更新方式</h2><p>優先採用衛生福利部食品藥物管理署及美國國家衛生研究院膳食補充品辦公室等官方資料。每筆內容標示來源與本網站最近查核日期；規劃每 3 個月人工檢查一次，若官方資料有重大修正則提前更新。</p><p class="small muted">目前為課堂原型：更新日期代表本次整理／查核日期，不代表網站已連線自動監測官方資料。</p></div><div class="page-home-footer"><button class="page-home-button" onclick="showPage('home')" aria-label="返回安心健康首頁"><span aria-hidden="true">⌂</span><span>回首頁</span></button></div></section>
 <section id="reminder" class="page"><div class="row between"><h1 class="section-title">服用提醒管理</h1><button class="btn secondary" onclick="showPage('history')">查看服用紀錄</button></div><p class="muted">只新增已由本人、醫師或藥師確認適合的項目；請依產品標示或專業人員指示安排。</p>
 <div class="panel"><h2 id="formTitle">新增提醒項目</h2><input type="hidden" id="editId"><div class="row"><div class="field"><label for="itemName">品項名稱 *</label><input id="itemName" maxlength="60" placeholder="例如：維生素 D"></div><div class="field"><label for="itemTime">提醒時間 *</label><input id="itemTime" type="time" value="08:00"></div></div><div class="row"><div class="field"><label for="itemFreq">頻率</label><select id="itemFreq" onchange="frequencyChanged()"><option value="每天">每天</option><option value="每週指定日">每週指定日</option><option value="僅提醒一次">僅提醒一次</option></select></div><div class="field"><label for="itemNote">備註（選填）</label><input id="itemNote" maxlength="120" placeholder="例如：依藥師說明安排"></div></div><div class="field hidden" id="weekdayField"><label>每週提醒日</label><div class="row" id="weekdayChoices"></div></div><div class="row"><button class="btn primary" onclick="saveReminder()" id="saveBtn">＋ 儲存提醒</button><button class="btn secondary hidden" onclick="resetForm()" id="cancelEdit">取消編輯</button></div></div>
@@ -100,6 +121,14 @@ function applyFeatureVisibility(){const prefs=getFeaturePrefs();['discover','rem
 function saveFeatureVisibility(){const prefs={discover:document.getElementById('showDiscover').checked,reminder:document.getElementById('showReminder').checked,learn:document.getElementById('showLearn').checked};if(!Object.values(prefs).some(Boolean)){alert('請至少保留一項首頁功能。');document.getElementById('showDiscover').checked=true;prefs.discover=true}localStorage.setItem(FEATURE_PREF,JSON.stringify(prefs));applyFeatureVisibility()}
 function resetFeatureVisibility(){localStorage.removeItem(FEATURE_PREF);applyFeatureVisibility()}
 function productCard(p){return `<article class="card product-card" data-search="${esc((p.name+' '+p.cat+' '+p.keys).toLowerCase())}"><div class="emoji">${p.icon}</div><span class="tag">${p.cat}</span><h3>${p.name}</h3><p class="muted">${p.intro}</p><button class="btn secondary" onclick="openProduct('${p.id}')">查看詳細資訊</button></article>`}
+const SYMPTOM_GROUPS={
+sleep:{title:'睡不好',description:'此分類提供可認識的營養成分資訊，不代表睡眠問題是由缺乏這些營養素造成，也不表示補充後能改善睡眠。',items:['calcium','vb']},
+gut:{title:'腸胃不適',description:'以下成分提供一般飲食與營養知識。腸胃不適可能有許多原因；若症狀持續、加重或伴隨警訊，請尋求醫療評估。',items:['fiber','probiotic']},
+tired:{title:'容易疲勞',description:'疲勞可能與睡眠、壓力、生活型態或健康狀況等多種因素有關。以下僅供認識營養成分，不能用來判斷疲勞原因。',items:['vb']},
+sun:{title:'缺乏日曬',description:'日照與維生素 D 的生成有關；鈣則是骨骼與牙齒的重要礦物質。本分類僅協助查找資訊，不代表缺乏日曬就一定缺少這些營養素。',items:['calcium','vitd']}
+};
+function showSymptom(key){const g=SYMPTOM_GROUPS[key];if(!g)return;document.getElementById('symptomTitle').textContent=g.title+'｜相關營養資訊';document.getElementById('symptomDescription').textContent=g.description;document.getElementById('symptomIngredients').innerHTML=g.items.map(id=>{const p=PRODUCTS.find(x=>x.id===id);return p?`<button class="ingredient-card" onclick="openProduct('${p.id}')"><span>${p.icon}</span><strong>${p.name}</strong><small>查看成分詳細資訊</small><b>›</b></button>`:''}).join('');document.getElementById('symptomGrid').classList.add('hidden');document.getElementById('symptomResults').classList.remove('hidden');document.getElementById('symptomResults').scrollIntoView({behavior:'smooth',block:'start'});}
+function backToSymptoms(){document.getElementById('symptomResults').classList.add('hidden');document.getElementById('symptomGrid').classList.remove('hidden');document.getElementById('symptomGrid').scrollIntoView({behavior:'smooth',block:'start'});}
 function renderProducts(){document.getElementById('productGrid').innerHTML=PRODUCTS.map(productCard).join('');filterProducts()}
 function filterProducts(){const q=(document.getElementById('search').value||'').trim().toLowerCase();document.querySelectorAll('.product-card').forEach(c=>c.classList.toggle('hidden',!(c.dataset.search.includes(q)&&(activeCategory==='全部'||c.querySelector('.tag').textContent===activeCategory))))}
 document.querySelectorAll('#categoryFilters button').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.cat;document.querySelectorAll('#categoryFilters button').forEach(x=>x.classList.toggle('active',x===b));filterProducts()}));
